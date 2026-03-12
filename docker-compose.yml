@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: db
+    restart: unless-stopped
+    environment:
+        MYSQL_ROOT_PASSWORD: password    
+        MYSQL_DATABASE: db_name
+        MYSQL_USER: user
+        MYSQL_PASSWORD: password
+    ports:
+        - "3306:3306"
+    volumes:
+        - db_data:/var/lib/mysql
+    healthcheck:
+        test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+        timeout: 10s
+        retries: 5
+    networks:
+        - app_network
+    
+  web:
+    build: .
+    container_name: flask_app
+    restart: unless-stopped
+    environment:
+        - USERNAME=user
+        - PASSWORD=password
+        - DB_HOST=db
+        - DB_NAME=db_name
+    ports:
+        - "5000:5000"
+    networks:
+        - app_network
+    depends_on:
+        db:
+            condition: service_healthy
+            
+networks:
+    app_network:
+
+volumes:
+    db_data:

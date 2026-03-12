@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<table id="entries-table" class="display" style="width:100%">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+</table>
+
+<script>
+$(document).ready(function() {
+    $('#entries-table').DataTable({
+        ajax: {
+            url: '/api/entries',
+            dataSrc: ''
+        },
+        columns: [
+            { data: 'id' },
+            { data: 'name' },
+            { 
+                data: 'date',
+                render: function(data) {
+                    return data;
+                }
+            }
+        ]
+    });
+});
+</script>
+{% endblock %}
